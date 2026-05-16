@@ -92,7 +92,12 @@ namespace ChineseSaleApi.Services
                 var giftDto = _mapper.Map<GiftDto>(gift);
                 giftDto.winner = winner?.User?.FirstName + " " + winner?.User?.LastName;
 
-                await _cache.SetAsync(cacheKey, giftDto, TimeSpan.FromHours(_cacheSettings.Gifts.GetByIdTtlHours));
+                // Store in cache with TTL from settings (default 1 hour if not configured)
+                if (_cacheSettings?.Gifts != null)
+                {
+                    var ttlHours = _cacheSettings.Gifts.GetByIdTtlHours > 0 ? _cacheSettings.Gifts.GetByIdTtlHours : 1;
+                    await _cache.SetAsync(cacheKey, giftDto, TimeSpan.FromHours(ttlHours));
+                }
 
                 return giftDto;
             }
