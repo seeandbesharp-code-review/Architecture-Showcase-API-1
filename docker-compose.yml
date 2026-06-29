@@ -1,5 +1,4 @@
 version: '3.8'
-
 services:
   redis:
     image: redis:7-alpine
@@ -45,6 +44,44 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+    networks:
+      - chinesesale_network
+
+  # zookeeper:
+  #   image: bitnami/zookeeper:3.8
+  #   container_name: chinesesale_zookeeper
+  #   environment:
+  #     - ALLOW_ANONYMOUS_LOGIN=yes
+  #   ports:
+  #     - "2181:2181"
+  #   networks:
+  #     - chinesesale_network
+
+  kafka:
+    image:  apache/kafka:latest
+    container_name: chinesesale_kafka
+    environment:
+      - KAFKA_BROKER_ID=1
+      - KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      - ALLOW_PLAINTEXT_LISTENER=yes
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    networks:
+      - chinesesale_network
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: chinesesale_kafka_ui
+    environment:
+      - KAFKA_CLUSTERS_0_NAME=local
+      - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:9092
+    ports:
+      - "8080:8080"
+    depends_on:
+      - kafka
     networks:
       - chinesesale_network
 
